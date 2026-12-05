@@ -15,25 +15,35 @@ export const PHOTO_FLAGS = [
   "heavy-filter-or-beautify",
 ] as const;
 
+// Models overshoot length limits and invent flag names; trim rather than throw
+// away an otherwise valid (and already paid for) reply.
+const clipped = (max: number) => z.string().transform((s) => s.slice(0, max));
+
 export const SanityCheckSchema = z.object({
   photoQuality: z.object({
     usable: z.boolean(),
-    flags: z.array(z.enum(PHOTO_FLAGS)).default([]),
-    notes: z.string().max(500).default(""),
+    flags: z
+      .array(z.string())
+      .default([])
+      .transform((flags) => PHOTO_FLAGS.filter((f) => flags.includes(f))),
+    notes: clipped(500).default(""),
   }),
   landmarkPlausibility: z
     .array(
       z.object({
         metric: z.string(),
         verdict: z.enum(["plausible", "suspect", "clearly-wrong"]),
-        reason: z.string().max(300).default(""),
+        reason: clipped(300).default(""),
       }),
     )
     .default([]),
   coarseHarmony100: z.number().min(0).max(100),
   coarseTier: z.enum(["excellent", "good", "fair", "needs-work"]),
   coarseConfidence: z.enum(["low", "medium", "high"]),
-  dominantImpressions: z.array(z.string().max(160)).max(5).default([]),
+  dominantImpressions: z
+    .array(clipped(160))
+    .default([])
+    .transform((list) => list.slice(0, 5)),
 });
 
 export type SanityCheck = z.infer<typeof SanityCheckSchema>;

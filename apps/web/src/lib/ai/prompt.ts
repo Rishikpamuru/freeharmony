@@ -1,4 +1,5 @@
 import type { ScanResult } from "@freeharmony/engine";
+import { PHOTO_FLAGS } from "./schema";
 
 /**
  * Compact domain context for the vision model — metric definitions in plain
@@ -38,6 +39,8 @@ Judge three things:
 3. coarseHarmony100: your own independent overall estimate ON THE APP'S 0-100 SCALE with its tier ladder (>=85 excellent, >=70 good, >=55 fair, else needs-work). Do not average with the app's number; estimate independently from the photo.
 
 Be strict and honest. This is measurement QA of a photo, not a judgment of a person's worth — no commentary beyond the fields.
+
+Keep it brief: photoQuality.flags may only use these values: ${PHOTO_FLAGS.join(", ")}. At most 5 dominantImpressions; each reason is one short sentence.
 
 Respond with ONLY a JSON object, no markdown fences, exactly this shape:
 {"photoQuality":{"usable":boolean,"flags":[string],"notes":string},"landmarkPlausibility":[{"metric":string,"verdict":"plausible"|"suspect"|"clearly-wrong","reason":string}],"coarseHarmony100":number,"coarseTier":"excellent"|"good"|"fair"|"needs-work","coarseConfidence":"low"|"medium"|"high","dominantImpressions":[string]}`;

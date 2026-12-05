@@ -80,6 +80,9 @@ async function callClaude(cfg: AiConfig, req: VisionRequest): Promise<string> {
   if (response.stop_reason === "refusal") {
     throw new Error("The model declined this request.");
   }
+  if (response.stop_reason === "max_tokens") {
+    throw new Error("Claude's reply was cut off at the token limit.");
+  }
   const text = response.content
     .filter((b): b is { type: "text"; text: string; citations: never } => b.type === "text")
     .map((b) => b.text)

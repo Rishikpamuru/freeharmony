@@ -121,7 +121,8 @@ Evaluate per your instructions and answer with the JSON object only.`;
     system: SANITY_SYSTEM,
     userText,
     images: [dataUrlToBase64(scan.photo), dataUrlToBase64(overlay)],
-    maxTokens: 2000,
+    // Thinking tokens count against this limit too.
+    maxTokens: 8000,
   };
 
   let parsed: unknown;
@@ -202,7 +203,7 @@ Write the report.`;
     system: REPORT_SYSTEM,
     userText,
     images: [dataUrlToBase64(scan.photo)],
-    maxTokens: 4000,
+    maxTokens: 8000,
   });
 
   return {
