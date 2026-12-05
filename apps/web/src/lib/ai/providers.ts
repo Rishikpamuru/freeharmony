@@ -8,7 +8,6 @@ export interface VisionRequest {
   userText: string;
   /** base64 JPEG payloads, no data: prefix. Empty = text-only request. */
   images: string[];
-  maxTokens: number;
   /** Text-only requests can run on a much lighter local model. */
   preferTextModel?: boolean;
 }
@@ -53,9 +52,10 @@ async function callClaude(cfg: AiConfig, req: VisionRequest): Promise<string> {
     apiKey: cfg.claudeApiKey,
     dangerouslyAllowBrowser: true, // key is the user's own, stored locally
   });
-  const response = await client.messages.create({
+  // 128K is the model's output ceiling; the SDK needs streaming at that size.
+  const stream = client.messages.stream({
     model: cfg.claudeModel,
-    max_tokens: req.maxTokens,
+    max_tokens: 128000,
     system: req.system,
     messages: [
       {
@@ -77,6 +77,7 @@ async function callClaude(cfg: AiConfig, req: VisionRequest): Promise<string> {
       },
     ],
   });
+  const response = await stream.finalMessage();
   if (response.stop_reason === "refusal") {
     throw new Error("The model declined this request.");
   }

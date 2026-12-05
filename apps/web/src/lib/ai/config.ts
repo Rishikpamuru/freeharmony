@@ -21,7 +21,7 @@ export const DEFAULT_AI_CONFIG: AiConfig = {
   ollamaModel: "qwen2.5vl:7b",
   ollamaTextModel: "llama3.2:3b",
   claudeApiKey: "",
-  claudeModel: "claude-opus-5",
+  claudeModel: "claude-opus-5-5",
 };
 
 export function loadAiConfig(): AiConfig {

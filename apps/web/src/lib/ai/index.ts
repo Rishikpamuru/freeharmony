@@ -121,8 +121,6 @@ Evaluate per your instructions and answer with the JSON object only.`;
     system: SANITY_SYSTEM,
     userText,
     images: [dataUrlToBase64(scan.photo), dataUrlToBase64(overlay)],
-    // Thinking tokens count against this limit too.
-    maxTokens: 8000,
   };
 
   let parsed: unknown;
@@ -158,7 +156,6 @@ export async function runAiSummary(scan: StoredScan): Promise<DeepReport> {
     system: SUMMARY_SYSTEM,
     userText: `Measurements:\n${buildMeasurementPayload(scan.result)}\n\nWrite the summary.`,
     images: [],
-    maxTokens: 500,
     preferTextModel: true,
   });
 
@@ -203,7 +200,6 @@ Write the report.`;
     system: REPORT_SYSTEM,
     userText,
     images: [dataUrlToBase64(scan.photo)],
-    maxTokens: 8000,
   });
 
   return {
